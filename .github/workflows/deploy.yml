@@ -2,7 +2,8 @@ name: Deploy static MVP to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -16,6 +17,7 @@ concurrency:
 
 jobs:
   deploy:
+    name: Build and deploy Pages site
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -23,26 +25,65 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Validate and stage static site at artifact root
+
+      - name: Validate and stage site artifact
+        shell: bash
         run: |
-          test -f ./index.html
-          test -f ./styles.css
-          test -f ./app.js
-          grep -q 'href="./styles.css"' ./index.html
-          grep -q 'src="./app.js"' ./index.html
-          mkdir -p "$RUNNER_TEMP/pages-artifact"
-          cp ./index.html ./styles.css ./app.js "$RUNNER_TEMP/pages-artifact/"
-          test -f "$RUNNER_TEMP/pages-artifact/index.html"
-          echo 'Pages artifact root contents:'
-          ls -la "$RUNNER_TEMP/pages-artifact"
-      - name: Upload Pages artifact with index at root
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import shutil
+          import os
+
+          root = Path.cwd()
+          required = {"index.html", "styles.css", "app.js"}
+          missing = sorted(name for name in required if not (root / name).is_file())
+          if missing:
+              raise SystemExit(f"Required site file(s) missing at repository root: {', '.join(missing)}")
+
+          class AssetChecker(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=True)
+                  self.stylesheet = False
+                  self.script = False
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if tag.lower() == "link" and "stylesheet" in attrs.get("rel", "").lower().split() and attrs.get("href", "").strip("'\" ") == "./styles.css":
+                      self.stylesheet = True
+                  if tag.lower() == "script" and attrs.get("src", "").strip("'\" ") == "./app.js":
+                      self.script = True
+
+          checker = AssetChecker()
+          checker.feed((root / "index.html").read_text(encoding="utf-8"))
+          if not checker.stylesheet or not checker.script:
+              raise SystemExit("index.html must reference ./styles.css and ./app.js (HTML attributes may use either quote style).")
+
+          artifact = Path(os.environ["RUNNER_TEMP"]) / "pages-artifact"
+          artifact.mkdir(parents=True, exist_ok=True)
+          for name in sorted(required):
+              shutil.copy2(root / name, artifact / name)
+          if not (artifact / "index.html").is_file():
+              raise SystemExit("index.html is not at the Pages artifact root")
+          print("Pages artifact root:")
+          for path in sorted(artifact.iterdir()):
+              print(path.name)
+          PY
+
+      - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ runner.temp }}/pages-artifact
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
       - name: Report published URL
-        run: echo "Published page_url: ${{ steps.deployment.outputs.page_url }}"
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          test -n "$PAGE_URL"
+          echo "Published page_url: $PAGE_URL"
