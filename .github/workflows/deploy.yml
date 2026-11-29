@@ -25,17 +25,24 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Validate static site at artifact root
+      - name: Validate and stage static site at artifact root
         run: |
           test -f ./index.html
           test -f ./styles.css
           test -f ./app.js
           grep -q 'href="./styles.css"' ./index.html
           grep -q 'src="./app.js"' ./index.html
+          mkdir -p "$RUNNER_TEMP/pages-artifact"
+          cp ./index.html ./styles.css ./app.js "$RUNNER_TEMP/pages-artifact/"
+          test -f "$RUNNER_TEMP/pages-artifact/index.html"
+          echo 'Pages artifact root contents:'
+          ls -la "$RUNNER_TEMP/pages-artifact"
       - name: Upload Pages artifact with index at root
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./
+          path: ${{ runner.temp }}/pages-artifact
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Report published URL
+        run: echo "Published page_url: ${{ steps.deployment.outputs.page_url }}"
