@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f3">
+  <title>Paycheck Check — Organize a Pay Discrepancy</title>
+  <meta name="description" content="Estimate a possible hourly pay discrepancy and organize your shift records into a shareable evidence summary.">
+  <meta property="og:title" content="Paycheck Check — Organize Your Pay Records">
+  <meta property="og:description" content="A free, configurable estimator and evidence organizer for hourly workers.">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="topbar wrap"><a class="brand" href="./">Paycheck <span>Check</span></a><span class="privacy-note">Private to this browser</span></header>
+  <main class="wrap">
+    <section class="intro"><p class="eyebrow">A clearer record, in a few minutes</p><h1>Make the numbers<br><em>easier to discuss.</em></h1><p class="lede">Estimate a possible pay difference from your own assumptions, then create a neat summary of the shifts you want to review.</p></section>
+    <aside class="disclaimer" role="note"><strong>Important:</strong> This tool provides an estimate and organization aid only—not legal, tax, or accounting advice. Wage, overtime, and break rules vary by jurisdiction. The threshold and multiplier below are illustrative and user-configured; verify your situation with an authoritative local resource or qualified professional.</aside>
+    <section class="panel assumptions" aria-labelledby="assumptionsTitle"><div class="section-heading"><div><p class="eyebrow">Your settings</p><h2 id="assumptionsTitle">Illustrative pay assumptions</h2></div><span class="step">01</span></div><p class="hint">These values are editable examples, not a statement of applicable law.</p><div class="field-grid">
+      <label>Hourly rate <span class="input-wrap"><span>$</span><input id="rate" type="number" min="0" step="0.01" value="20" inputmode="decimal"></span></label>
+      <label>Overtime threshold (hours/week)<input id="threshold" type="number" min="0" step="0.25" value="40" inputmode="decimal"></label>
+      <label>Overtime multiplier<input id="multiplier" type="number" min="0" step="0.05" value="1.5" inputmode="decimal"></label>
+      <label>Currency code<input id="currency" type="text" maxlength="3" value="USD" autocapitalize="characters" aria-label="Currency code, for example USD"></label>
+    </div></section>
+    <section class="panel shift-panel" aria-labelledby="shiftTitle"><div class="section-heading"><div><p class="eyebrow">Shift record</p><h2 id="shiftTitle">Add a shift or workweek</h2></div><span class="step">02</span></div><p class="hint">Enter total hours for one workweek, the gross pay shown for that same period, and any meal/break deductions. A worked/disputed break is added back into the estimated paid hours.</p>
+      <div class="field-grid"><label>Date or week starting<input id="shiftDate" type="date"></label><label>Total hours worked<input id="hours" type="number" min="0" step="0.1" placeholder="e.g. 46" inputmode="decimal"></label><label>Gross pay received for this period <span class="input-wrap"><span>$</span><input id="received" type="number" min="0" step="0.01" placeholder="e.g. 900" inputmode="decimal"></span></label></div>
+      <div class="break-box"><div class="break-top"><div><h3>Meal / break deductions</h3><p>Record the total minutes deducted from this week.</p></div><button id="addBreak" class="text-button" type="button">＋ Add break</button></div><div id="breakList" class="break-list"></div></div>
+      <label class="notes-label">What happened? <span class="optional">Optional, keep it factual</span><textarea id="notes" rows="3" maxlength="600" placeholder="Example: Clock-out shows 30 minutes deducted; I continued handling customer calls."></textarea></label>
+      <button id="addShift" class="primary" type="button">Add this record</button><p id="formMessage" class="form-message" role="status" aria-live="polite"></p>
+    </section>
+    <section class="results" aria-labelledby="resultsTitle"><div class="section-heading"><div><p class="eyebrow">Your running estimate</p><h2 id="resultsTitle">Possible difference</h2></div><span class="step">03</span></div><div class="result-card"><div><p class="result-label">Illustrative estimated difference</p><p id="totalEstimate" class="total">$0.00</p></div><p id="recordCount" class="record-count">No records added</p></div><p class="hint result-explainer">Estimate compares entered hours and break deductions against your configured rate, threshold, and multiplier, minus gross pay you enter as received. A positive number may indicate an amount to review; a negative number means entered pay exceeds this illustrative estimate. It cannot determine whether wages are legally owed.</p><div class="record-heading"><h3>Records</h3><button id="clearRecords" class="text-button danger" type="button">Clear all</button></div><div id="records" class="records"><p class="empty">Your added records will appear here. Data stays in this browser.</p></div><div class="export-box"><div><h3>Evidence summary preview</h3><p>Copy a structured summary or download a plain-text copy to review with payroll or an advisor.</p></div><div class="export-actions"><button id="copySummary" class="secondary" type="button">Copy summary</button><button id="downloadSummary" class="secondary" type="button">Download .txt</button></div></div><pre id="summaryPreview" class="summary-preview" aria-label="Evidence summary preview"></pre></section>
+    <section class="resources"><p class="eyebrow">Next steps</p><h2>Keep the original records.</h2><p>Compare your notes with pay stubs, schedules, and time records. For rules and options, start with your local labor agency or a qualified worker-support organization. This tool does not send your entries anywhere.</p></section>
+  </main>
+  <footer class="wrap footer"><a href="#privacy">Privacy</a><a href="#terms">Terms</a><a href="#disclaimer">Disclaimer</a><span>Paycheck Check · Free estimator</span></footer>
+  <div class="legal wrap"><details id="privacy"><summary>Privacy</summary><p>Records and settings are stored in local browser storage on this device. Nothing is transmitted by this static MVP. Clearing site data or using another device may remove your records; keep your own copies.</p></details><details id="terms"><summary>Terms</summary><p>Use this tool as an organizational aid. You are responsible for checking inputs, assumptions, and exported records.</p></details><details id="disclaimer"><summary>Disclaimer</summary><p>Estimates are illustrative, may be incomplete or inaccurate, and are not legal, tax, or accounting advice. Wage and overtime rules vary by jurisdiction and circumstances. Consult authoritative sources or a qualified professional.</p></details></div>
+</body>
+</html>
